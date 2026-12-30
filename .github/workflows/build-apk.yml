@@ -1,0 +1,40 @@
+
+name: Compilar DESPERTAR APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Preparar app
+        run: |
+          cd despertar_android_cloud/app
+          mkdir -p www
+          cp index.html api-config.js privacidad.html terminos.html manifest.json sw.js icon-512.svg www/
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DESPERTAR-APK
+          path: despertar_android_cloud/app/android/app/build/outputs/apk/debug/app-debug.apk
